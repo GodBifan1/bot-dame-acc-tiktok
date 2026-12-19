@@ -25,38 +25,8 @@ audio{display:none}
 <main>
   <button id="enter" type="button" aria-pressed="false">VÀO BOT</button>
   <p id="notice">bot free do kid lo~ vận hành, vui lòng không sử dụng cho mục đích xấu</p>
-  <audio id="bot-audio" src="/bot-dame-acc-tiktok/bot.mp3?v=20261219-5" preload="auto" loop playsinline></audio>
+  <audio id="bot-audio" src="/bot-dame-acc-tiktok/bot.mp3?v=20261219-6" preload="auto" loop playsinline></audio>
 </main>
-<script>
-(() => {
-  const button = document.getElementById('enter');
-  const audio = document.getElementById('bot-audio');
-  if (!button || !audio) return;
-  let started = false;
-  audio.loop = true;
-  audio.volume = 1;
-  button.addEventListener('click', () => {
-    if (started) return;
-    audio.currentTime = 0;
-    const request = audio.play();
-    if (request && typeof request.then === 'function') {
-      request.then(() => {
-        started = true;
-        button.classList.add('playing');
-        button.textContent = 'ĐANG PHÁT';
-        button.setAttribute('aria-pressed', 'true');
-      }).catch((error) => {
-        console.error('bot.mp3 playback error:', error);
-      });
-    } else {
-      started = true;
-      button.classList.add('playing');
-      button.textContent = 'ĐANG PHÁT';
-      button.setAttribute('aria-pressed', 'true');
-    }
-  });
-  audio.addEventListener('error', () => console.error('Không tải được /bot-dame-acc-tiktok/bot.mp3', audio.error));
-})();
-</script>
+<script src="./app.js?v=20261219-6"></script>
 </body>
 </html>
