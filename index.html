@@ -2,90 +2,49 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Vào Bot</title>
-<style>
-  :root { --neon: #39ff14; --neon-dim: rgba(57, 255, 20, 0.45); --bg: #000; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; margin: 0; background: var(--bg); }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 100dvh; padding: 16px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--neon); overflow: hidden; }
-  #enter { appearance: none; cursor: pointer; background: var(--neon); color: #000; border: 2px solid var(--neon); border-radius: 14px; padding: 20px 44px; font-size: clamp(20px, 5vw, 28px); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: none; box-shadow: 0 0 10px var(--neon-dim), 0 0 34px var(--neon-dim), inset 0 0 14px rgba(57,255,20,.18); transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease; animation: pulse 2.4s ease-in-out infinite; }
-  #enter:hover { background: var(--neon); color: #000; text-shadow: none; }
-  #enter:active { transform: scale(.96); }
-  #enter:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  #enter.on { animation: none; background: var(--neon); color: #000; text-shadow: none; box-shadow: 0 0 18px var(--neon), 0 0 60px var(--neon-dim); }
-  @keyframes pulse { 0%, 100% { box-shadow: 0 0 10px var(--neon-dim), 0 0 30px var(--neon-dim), inset 0 0 14px rgba(57,255,20,.18); } 50% { box-shadow: 0 0 16px var(--neon), 0 0 52px var(--neon-dim), inset 0 0 18px rgba(57,255,20,.3); } }
-  #notice { max-width: 34rem; margin: 0; color: rgba(57,255,20,.8); font-size: 13px; line-height: 1.5; text-align: center; letter-spacing: .02em; }
-  @media (prefers-reduced-motion: reduce) { #enter { animation: none; } }
-</style>
+<link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
-<button id="enter" type="button" aria-pressed="false">Vào Bot</button>
-<p id="notice">bot free do kid lo~ vận hành, vui lòng không sử dụng cho mục đích xấu</p>
-<audio id="snd" src="./bot.mp3?v=2" loop preload="auto" playsinline></audio>
+<main class="screen">
+  <button id="runBtn" class="enter" type="button"><span class="txt">VÀO BOT</span></button>
+  <p id="notice">bot free do kid lo~ vận hành, vui lòng không sử dụng cho mục đích xấu</p>
+  <audio id="snd" src="./bot.mp3?v=2" preload="auto" loop playsinline></audio>
+</main>
+<div class="engine" aria-hidden="true">
+  <button id="stopBtn" type="button"></button>
+  <span id="statusText"></span><span id="audioText"></span>
+  <div class="panel"></div><div id="logs"></div><span id="footText"></span><span id="threadTag"></span>
+  <span id="statAcc"></span><span id="statView"></span><span id="statProxy"></span><span id="statUptime"></span>
+</div>
+<script src="./app.js?v=3"></script>
 <script>
-(function () {
-  var btn = document.getElementById('enter');
-  var snd = document.getElementById('snd');
-  var wanted = false;
-  var wakeLock = null;
-  function setupMediaSession() {
-    if (!('mediaSession' in navigator)) return;
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Bot', artist: 'Đang chạy' });
-      navigator.mediaSession.setActionHandler('play', function () { start(); });
-      navigator.mediaSession.setActionHandler('pause', function () { stop(); });
-      navigator.mediaSession.setActionHandler('stop', function () { stop(); });
-    } catch (e) {}
-  }
-  async function lockScreen() {
-    try {
-      if ('wakeLock' in navigator && !wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', function () { wakeLock = null; });
-      }
-    } catch (e) {}
-  }
-  function unlockScreen() {
-    try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
-  }
-  async function start() {
-    wanted = true;
-    snd.loop = true;
-    snd.volume = 1;
-    try {
-      await snd.play();
-      btn.classList.add('on');
-      btn.setAttribute('aria-pressed', 'true');
-      btn.textContent = 'Đang chạy · Bấm để dừng';
-      setupMediaSession();
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      lockScreen();
-    } catch (e) {
-      wanted = false;
+(() => {
+  const button = document.getElementById('runBtn');
+  const sound = document.getElementById('snd');
+  let playing = false;
+  button.addEventListener('click', () => {
+    if (!playing) {
+      sound.currentTime = 0;
+      sound.play().then(() => {
+        playing = true;
+        button.querySelector('.txt').textContent = 'ĐANG CHẠY · BẤM ĐỂ DỪNG';
+        button.classList.add('active');
+      }).catch(() => {
+        button.querySelector('.txt').textContent = 'CHẠM ĐỂ PHÁT LẠI';
+      });
+    } else {
+      sound.pause();
+      sound.currentTime = 0;
+      playing = false;
+      button.querySelector('.txt').textContent = 'VÀO BOT';
+      button.classList.remove('active');
     }
-  }
-  function stop() {
-    wanted = false;
-    snd.pause();
-    snd.currentTime = 0;
-    btn.classList.remove('on');
-    btn.setAttribute('aria-pressed', 'false');
-    btn.textContent = 'Vào Bot';
-    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
-    unlockScreen();
-  }
-  btn.addEventListener('click', function () { wanted ? stop() : start(); });
-  snd.addEventListener('pause', function () {
-    if (wanted && !snd.ended) setTimeout(function () { if (wanted && snd.paused) snd.play().catch(function(){}); }, 200);
+    setTimeout(() => { button.disabled = false; }, 0);
   });
-  snd.addEventListener('ended', function () { if (wanted) { snd.currentTime = 0; snd.play().catch(function(){}); } });
-  document.addEventListener('visibilitychange', function () {
-    if (!wanted) return;
-    if (document.visibilityState === 'visible') lockScreen();
-    if (snd.paused) snd.play().catch(function () {});
-  });
+  sound.addEventListener('ended', () => { if (playing) { sound.currentTime = 0; sound.play().catch(() => {}); } });
 })();
 </script>
 </body>
