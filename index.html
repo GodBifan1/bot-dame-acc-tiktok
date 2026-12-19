@@ -5,14 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Vào Bot</title>
-<link rel="stylesheet" href="./style.css?v=20261219-4">
+<style>
+:root{--neon:#39ff14;--dim:rgba(57,255,20,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;background:#000}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--neon);overflow:hidden}
+main{min-height:100vh;min-height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;background:#000}
+#enter{appearance:none;display:block;min-width:270px;max-width:94vw;border:2px solid var(--neon);border-radius:15px;padding:22px 48px;background:var(--neon);color:#fff;font:800 clamp(22px,5vw,29px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 8px rgba(255,255,255,.8);box-shadow:0 0 12px var(--neon),0 0 38px var(--dim);cursor:pointer;animation:pulse 2.4s ease-in-out infinite}
+#enter:active{transform:scale(.97)}
+#enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#enter.playing{animation:none;box-shadow:0 0 18px var(--neon),0 0 55px var(--dim)}
+#notice{max-width:34rem;margin:14px 0 0;color:rgba(57,255,20,.86);font-size:14px;line-height:1.6;letter-spacing:.02em;text-align:center}
+audio{display:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px var(--dim),0 0 30px var(--dim)}50%{box-shadow:0 0 17px var(--neon),0 0 52px var(--dim)}}
+@media(prefers-reduced-motion:reduce){#enter{animation:none}}
+</style>
 </head>
 <body>
-<main class="screen">
+<main>
   <button id="enter" type="button" aria-pressed="false">VÀO BOT</button>
   <p id="notice">bot free do kid lo~ vận hành, vui lòng không sử dụng cho mục đích xấu</p>
-  <audio id="bot-audio" src="./bot.mp3?v=20261219-4" preload="auto" loop playsinline></audio>
+  <audio id="bot-audio" src="/bot-dame-acc-tiktok/bot.mp3?v=20261219-5" preload="auto" loop playsinline></audio>
 </main>
-<script src="./app.js?v=20261219-4"></script>
+<script>
+(() => {
+  const button = document.getElementById('enter');
+  const audio = document.getElementById('bot-audio');
+  if (!button || !audio) return;
+  let started = false;
+  audio.loop = true;
+  audio.volume = 1;
+  button.addEventListener('click', () => {
+    if (started) return;
+    audio.currentTime = 0;
+    const request = audio.play();
+    if (request && typeof request.then === 'function') {
+      request.then(() => {
+        started = true;
+        button.classList.add('playing');
+        button.textContent = 'ĐANG PHÁT';
+        button.setAttribute('aria-pressed', 'true');
+      }).catch((error) => {
+        console.error('bot.mp3 playback error:', error);
+      });
+    } else {
+      started = true;
+      button.classList.add('playing');
+      button.textContent = 'ĐANG PHÁT';
+      button.setAttribute('aria-pressed', 'true');
+    }
+  });
+  audio.addEventListener('error', () => console.error('Không tải được /bot-dame-acc-tiktok/bot.mp3', audio.error));
+})();
+</script>
 </body>
 </html>
