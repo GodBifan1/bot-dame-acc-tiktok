@@ -12,7 +12,7 @@
   }
 
   const audioUrl = new URL(
-    '/bot-dame-acc-tiktok/bot.mp3?v=20261219-6',
+    '/bot-dame-acc-tiktok/bot.mp3?v=20261219-7',
     window.location.origin
   );
 
