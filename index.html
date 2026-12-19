@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Vào Bot</title>
+<style>
+  :root {
+    --neon: #39ff14;
+    --neon-dim: rgba(57, 255, 20, 0.45);
+    --bg: #000;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; background: var(--bg); }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; min-height: 100dvh; padding: 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--neon); overflow: hidden;
+  }
+  #enter {
+    appearance: none; cursor: pointer;
+    background: transparent; color: var(--neon);
+    border: 2px solid var(--neon); border-radius: 14px;
+    padding: 20px 44px; font-size: clamp(20px, 5vw, 28px); font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    text-shadow: 0 0 8px var(--neon), 0 0 22px var(--neon-dim);
+    box-shadow: 0 0 10px var(--neon-dim), 0 0 34px var(--neon-dim), inset 0 0 14px rgba(57,255,20,.18);
+    transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  #enter:hover { background: var(--neon); color: #000; text-shadow: none; }
+  #enter:active { transform: scale(.96); }
+  #enter:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  #enter.on { animation: none; background: var(--neon); color: #000; text-shadow: none;
+    box-shadow: 0 0 18px var(--neon), 0 0 60px var(--neon-dim); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 10px var(--neon-dim), 0 0 30px var(--neon-dim), inset 0 0 14px rgba(57,255,20,.18); }
+    50%      { box-shadow: 0 0 16px var(--neon), 0 0 52px var(--neon-dim), inset 0 0 18px rgba(57,255,20,.3); }
+  }
+  #status { min-height: 1.4em; font-size: 14px; letter-spacing: .08em; opacity: .75; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { #enter { animation: none; } }
+</style>
+</head>
+<body>
+  <button id="enter" type="button" aria-pressed="false">Vào Bot</button>
+  <div id="status" role="status" aria-live="polite"></div>
+  <audio id="snd" src="bot.mp3" loop preload="auto" playsinline></audio>
+<script>
+(function () {
+  var btn = document.getElementById('enter');
+  var statusEl = document.getElementById('status');
+  var snd = document.getElementById('snd');
+  var wanted = false;
+  var wakeLock = null;
+  function setStatus(t) { statusEl.textContent = t; }
+  function setupMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Bot', artist: 'Đang chạy' });
+      navigator.mediaSession.setActionHandler('play', function () { start(); });
+      navigator.mediaSession.setActionHandler('pause', function () { stop(); });
+      navigator.mediaSession.setActionHandler('stop', function () { stop(); });
+    } catch (e) {}
+  }
+  async function lockScreen() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', function () { wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+  function unlockScreen() {
+    try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {}
+  }
+  async function start() {
+    wanted = true;
+    snd.loop = true;
+    snd.volume = 1;
+    try {
+      await snd.play();
+      btn.classList.add('on');
+      btn.setAttribute('aria-pressed', 'true');
+      btn.textContent = 'Đang chạy · Bấm để dừng';
+      setStatus('Âm thanh đang phát liên tục — có thể chuyển tab/app khác');
+      setupMediaSession();
+      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      lockScreen();
+    } catch (e) {
+      wanted = false;
+      setStatus('Trình duyệt chặn phát âm thanh, hãy bấm lại');
+    }
+  }
+  function stop() {
+    wanted = false;
+    snd.pause();
+    snd.currentTime = 0;
+    btn.classList.remove('on');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = 'Vào Bot';
+    setStatus('');
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+    unlockScreen();
+  }
+  btn.addEventListener('click', function () { wanted ? stop() : start(); });
+  snd.addEventListener('pause', function () {
+    if (wanted && !snd.ended) setTimeout(function () { if (wanted && snd.paused) snd.play().catch(function(){}); }, 200);
+  });
+  snd.addEventListener('ended', function () { if (wanted) { snd.currentTime = 0; snd.play().catch(function(){}); } });
+  document.addEventListener('visibilitychange', function () {
+    if (!wanted) return;
+    if (document.visibilityState === 'visible') lockScreen();
+    if (snd.paused) snd.play().catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>
