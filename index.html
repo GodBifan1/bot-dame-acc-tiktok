@@ -2,50 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Vào Bot</title>
-<link rel="stylesheet" href="./style.css?v=4">
+<link rel="stylesheet" href="./style.css?v=20261219-4">
 </head>
 <body>
 <main class="screen">
-  <button id="runBtn" class="enter" type="button"><span class="txt">VÀO BOT</span></button>
+  <button id="enter" type="button" aria-pressed="false">VÀO BOT</button>
   <p id="notice">bot free do kid lo~ vận hành, vui lòng không sử dụng cho mục đích xấu</p>
-  <audio id="snd" src="./bot.mp3?v=2" preload="auto" loop playsinline></audio>
+  <audio id="bot-audio" src="./bot.mp3?v=20261219-4" preload="auto" loop playsinline></audio>
 </main>
-<div class="engine" aria-hidden="true">
-  <button id="stopBtn" type="button"></button>
-  <span id="statusText"></span><span id="audioText"></span>
-  <div class="panel"></div><div id="logs"></div><span id="footText"></span><span id="threadTag"></span>
-  <span id="statAcc"></span><span id="statView"></span><span id="statProxy"></span><span id="statUptime"></span>
-</div>
-<script src="./app.js?v=3"></script>
-<script>
-(() => {
-  const button = document.getElementById('runBtn');
-  const sound = document.getElementById('snd');
-  let playing = false;
-  button.addEventListener('click', () => {
-    if (!playing) {
-      sound.currentTime = 0;
-      sound.play().then(() => {
-        playing = true;
-        button.querySelector('.txt').textContent = 'ĐANG CHẠY · BẤM ĐỂ DỪNG';
-        button.classList.add('active');
-      }).catch(() => {
-        button.querySelector('.txt').textContent = 'CHẠM ĐỂ PHÁT LẠI';
-      });
-    } else {
-      sound.pause();
-      sound.currentTime = 0;
-      playing = false;
-      button.querySelector('.txt').textContent = 'VÀO BOT';
-      button.classList.remove('active');
-    }
-    setTimeout(() => { button.disabled = false; }, 0);
-  });
-  sound.addEventListener('ended', () => { if (playing) { sound.currentTime = 0; sound.play().catch(() => {}); } });
-})();
-</script>
+<script src="./app.js?v=20261219-4"></script>
 </body>
 </html>
