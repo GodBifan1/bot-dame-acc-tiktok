@@ -19,7 +19,6 @@
   let playPending = false;
   let hasStarted = false;
 
-  audio.pause();
   audio.removeAttribute('src');
   audio.src = audioUrl.href;
   audio.preload = 'auto';
